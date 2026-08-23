@@ -1,0 +1,11 @@
+import { Hono } from 'hono';
+import { abrir, sortear, resultado, aberto, listar } from '../controllers/sorteioController.js';
+import { autenticar } from '../middlewares/authMiddleware.js';
+const sorteioRoutes = new Hono();
+sorteioRoutes.get('/:id/resultado', resultado);
+sorteioRoutes.use('/*', autenticar);
+sorteioRoutes.get('/aberto', aberto);
+sorteioRoutes.get('/', listar);
+sorteioRoutes.post('/abrir', abrir);
+sorteioRoutes.post('/:id/sortear', sortear);
+export default sorteioRoutes;

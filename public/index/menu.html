@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../img/logo.png">
+<title>Menu Inicial — Banca do Bicho</title>
+<link rel="stylesheet" href="../style/style.css">
+</head>
+<body class="menu-page">
+<div class="menu-shell">
+  <header class="menu-header">
+    <a class="brand-mini" href="menu.html">
+      <img src="../img/logo.png" alt="Banca do Bicho" class="menu-logo">
+      <span class="brand-copy">
+        <small>SIMULAÇÃO</small>
+      </span>
+    </a>
+
+    <div class="header-actions">
+      <div class="user-pill">
+        <div class="avatar" id="avatar">?</div>
+        <div>
+          <strong id="nome">Apostador</strong>
+          <small id="cpf">CPF</small>
+        </div>
+      </div>
+      <button class="logout-btn" id="sair">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome-hero">
+      <div class="hero-glow"></div>
+      <div class="welcome-copy">
+        <span class="live-pill"><i></i> AMBIENTE DE DEMONSTRAÇÃO</span>
+        <h1>Boa sorte, <span id="primeiroNome">apostador</span>!</h1>
+        <p>Seu jogo começa aqui. Escolha uma opção abaixo e explore sua banca simulada.</p>
+      </div>
+
+      <div class="balance-card">
+        <div class="balance-label">SALDO DISPONÍVEL</div>
+        <div class="balance-value" id="saldo">R$ 0,00</div>
+        <div class="balance-note">Dinheiro 100% fictício</div>
+      </div>
+    </section>
+
+    <section class="quick-section">
+      <div class="section-heading">
+        <div>
+          <span>COMECE AGORA</span>
+          <h2>O que você quer fazer?</h2>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <a class="action-card action-main" href="aposta.html">
+          <div class="action-top">
+            <span class="action-icon">🎯</span>
+            <span class="arrow">↗</span>
+          </div>
+          <div>
+            <span class="card-kicker">JOGAR AGORA</span>
+            <h3>Fazer uma aposta</h3>
+            <p>Escolha seu bicho, número e valor e monte sua aposta.</p>
+          </div>
+          <div class="card-bottom">Apostar agora <b>→</b></div>
+        </a>
+
+        <a class="action-card" href="resultado.html">
+          <div class="action-top">
+            <span class="action-icon">🏆</span>
+            <span class="arrow">↗</span>
+          </div>
+          <div>
+            <span class="card-kicker">RESULTADOS</span>
+            <h3>Ver sorteios</h3>
+            <p>Confira os resultados, números sorteados e grupos vencedores.</p>
+          </div>
+          <div class="card-bottom">Ver resultados <b>→</b></div>
+        </a>
+
+        <a class="action-card" href="checkout.html">
+          <div class="action-top">
+            <span class="action-icon">💳</span>
+            <span class="arrow">↗</span>
+          </div>
+          <div>
+            <span class="card-kicker">CARTEIRA</span>
+            <h3>Depositar ou sacar</h3>
+            <p>Gerencie seu saldo com operações financeiras simuladas.</p>
+          </div>
+          <div class="card-bottom">Abrir carteira <b>→</b></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">👤</div>
+        <div>
+          <span>MEUS DADOS</span>
+          <h3>CPF cadastrado</h3>
+          <p id="cpfGrande">CPF não informado</p>
+        </div>
+      </div>
+
+      <div class="info-card warning">
+        <div class="info-icon">🛡️</div>
+        <div>
+          <span>IMPORTANTE</span>
+          <h3>Ambiente simulado</h3>
+          <p>Depósitos, saques, apostas e prêmios não envolvem dinheiro real.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="menu-footer">
+    Banca do Bicho · Menu inicial · <span>Simulação sem valor monetário</span>
+  </footer>
+</div>
+
+<script src="/Api.js"></script>
+<script>
+if (!exigirLogin()) throw new Error('Sessão necessária');
+
+configurarLogout(document.getElementById('sair'));
+
+const usuario = obterUsuario() || {};
+
+document.getElementById('nome').textContent = usuario.nome || 'Apostador';
+document.getElementById('primeiroNome').textContent = (usuario.nome || 'Apostador').split(' ')[0];
+document.getElementById('cpf').textContent = formatarCpf(usuario.cpf);
+document.getElementById('cpfGrande').textContent = formatarCpf(usuario.cpf);
+document.getElementById('saldo').textContent = formatarMoeda(usuario.saldo);
+document.getElementById('avatar').textContent = (usuario.nome || '?').trim()[0]?.toUpperCase() || '?';
+</script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="../img/logo.png">
+    <title>Sorteios — Banca do Bicho</title>
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+
+<body>
+
+    <div class="pagina">
+
+        <aside class="painel">
+
+            <div class="marca">
+                <div class="selo">
+                    <img src="../img/logo.png" alt="Banca do Bicho">
+                </div>
+                <p>Abra sorteios, faça a apuração e acompanhe os números vencedores.</p>
+            </div>
+
+            <nav class="painel-nav">
+                <a href="menu.html">🏠 Início</a>
+                <a href="aposta.html">🎯 Apostar</a>
+                <a href="checkout.html">💳 Carteira</a>
+                <a class="ativo" href="resultado.html">🏆 Sorteios</a>
+            </nav>
+
+            <div class="painel-rodape">
+                Sorteios e prêmios simulados
+            </div>
+
+        </aside>
+
+        <main class="palco">
+
+            <div class="topo-usuario">
+
+                <div class="topo-identidade">
+
+                    <div class="avatar" id="avatar">?</div>
+
+                    <div>
+                        <strong id="nome">Carregando...</strong>
+                        <br>
+                        <span id="cpf">CPF</span>
+                    </div>
+
+                </div>
+
+                <button class="botao-sair" id="sair">Sair</button>
+
+            </div>
+
+
+            <div class="grid grid-2">
+
+                <section class="bilhete">
+
+                    <div class="bilhete-cabecalho">
+                        <span class="rotulo">Consulta</span>
+                        <span class="numero-serie">RESULTADO</span>
+                    </div>
+
+                    <div class="campo">
+                        <label>ID do sorteio</label>
+
+                        <input
+                            id="id"
+                            type="number"
+                            min="1"
+                            placeholder="Ex.: 1"
+                        >
+                    </div>
+
+                    <button class="botao" id="consultar">
+                        Consultar resultado
+                    </button>
+
+                    <div class="mensagem" id="msg"></div>
+
+                </section>
+
+
+                <section class="resultado-hero" id="resultado">
+
+                    <div class="eyebrow">
+                        Último número
+                    </div>
+
+                    <div class="numero-sorteado" id="numero">
+                        ----
+                    </div>
+
+                    <div class="grupo-sorteado" id="grupo">
+                        Nenhum resultado consultado
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <section class="secao">
+
+                <div class="secao-titulo">
+                    <h2>Controle de sorteios</h2>
+                    <span class="badge">SIMULAÇÃO</span>
+                </div>
+
+                <div class="card">
+
+                    <p>
+                        Abra um sorteio quando não houver um aberto.
+                        Depois, realize a apuração para gerar o número,
+                        definir o grupo e liquidar automaticamente as apostas.
+                    </p>
+
+                    <div class="acoes">
+
+                        <button class="botao" id="abrir">
+                            Abrir próximo sorteio
+                        </button>
+
+                        <button class="botao botao-secundario" id="sortear">
+                            Realizar sorteio atual
+                        </button>
+
+                    </div>
+
+                    <div class="mensagem" id="msgBanca"></div>
+
+                </div>
+
+            </section>
+
+
+            <section class="secao">
+
+                <div class="secao-titulo">
+                    <h2>Histórico de sorteios</h2>
+                </div>
+
+                <div class="lista" id="historico"></div>
+
+            </section>
+
+
+            <section class="secao">
+
+                <div class="secao-titulo">
+                    <h2>Grupos do jogo</h2>
+                </div>
+
+                <div class="bichos" id="bichos"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="/Api.js"></script>
+
+    <script>
+
+        exigirLogin();
+
+        configurarLogout(document.getElementById('sair'));
+
+        const $ = id => document.getElementById(id);
+
+
+        /*
+         * 25 GRUPOS DO JOGO
+         */
+
+        const bichos = [
+            'Avestruz',
+            'Águia',
+            'Burro',
+            'Borboleta',
+            'Cachorro',
+            'Cabra',
+            'Carneiro',
+            'Camelo',
+            'Cobra',
+            'Coelho',
+            'Cavalo',
+            'Elefante',
+            'Galo',
+            'Gato',
+            'Jacaré',
+            'Leão',
+            'Macaco',
+            'Porco',
+            'Pavão',
+            'Peru',
+            'Touro',
+            'Tigre',
+            'Urso',
+            'Veado',
+            'Vaca'
+        ];
+
+
+        /*
+         * EMOJIS DOS BICHOS
+         */
+
+        const emojis = [
+            '🦤', // 01 Avestruz
+            '🦅', // 02 Águia
+            '🫏', // 03 Burro
+            '🦋', // 04 Borboleta
+            '🐕', // 05 Cachorro
+            '🐐', // 06 Cabra
+            '🐏', // 07 Carneiro
+            '🐪', // 08 Camelo
+            '🐍', // 09 Cobra
+            '🐇', // 10 Coelho
+            '🐎', // 11 Cavalo
+            '🐘', // 12 Elefante
+            '🐓', // 13 Galo
+            '🐈', // 14 Gato
+            '🐊', // 15 Jacaré
+            '🦁', // 16 Leão
+            '🐒', // 17 Macaco
+            '🐖', // 18 Porco
+            '🦚', // 19 Pavão
+            '🦃', // 20 Peru
+            '🐂', // 21 Touro
+            '🐅', // 22 Tigre
+            '🐻', // 23 Urso
+            '🦌', // 24 Veado
+            '🐄'  // 25 Vaca
+        ];
+
+
+        /*
+         * USUÁRIO
+         */
+
+        function renderU(u) {
+
+            $('nome').textContent = u.nome;
+
+            $('cpf').textContent = formatarCpf(u.cpf);
+
+            $('avatar').textContent =
+                u.nome[0]?.toUpperCase() || '?';
+
+        }
+
+
+        /*
+         * HISTÓRICO
+         */
+
+        function renderHistorico(s) {
+
+            $('historico').innerHTML = s.map(x => {
+
+                const grupoNumero =
+                    String(x.grupo || '').padStart(2, '0');
+
+                const emoji =
+                    x.grupo
+                        ? emojis[x.grupo - 1] || ''
+                        : '';
+
+                return `
+                    <div class="item-registro">
+
+                        <span class="tipo">
+                            #${x.numero_sorteio}
+                        </span>
+
+                        <span class="numero">
+
+                            ${
+                                x.status === 'ABERTO'
+                                ? 'Aguardando apuração'
+                                : `
+                                    Número ${x.numero || '----'}
+                                    ·
+                                    ${emoji}
+                                    Grupo ${grupoNumero}
+                                    — ${bichos[x.grupo - 1] || ''}
+                                  `
+                            }
+
+                        </span>
+
+                        <span class="valor">
+                            ${x.status}
+                        </span>
+
+                        <span class="carimbo-status ${
+                            x.status.toLowerCase() === 'aberto'
+                                ? 'pendente'
+                                : 'ganhou'
+                        }">
+                            ${x.status}
+                        </span>
+
+                    </div>
+                `;
+
+            }).join('') || `
+                <div class="quadro-vazio">
+                    Nenhum sorteio criado.
+                </div>
+            `;
+
+        }
+
+
+        /*
+         * MOSTRAR OS 25 BICHOS
+         */
+
+        function renderBichos() {
+
+            $('bichos').innerHTML = '';
+
+            bichos.forEach((b, i) => {
+
+                const d = document.createElement('div');
+
+                d.className = 'bicho';
+
+                d.innerHTML = `
+                    <strong>
+                        ${String(i + 1).padStart(2, '0')}
+                    </strong>
+
+                    <span class="bicho-emoji">
+                        ${emojis[i]}
+                    </span>
+
+                    <span>
+                        ${b}
+                    </span>
+                `;
+
+                $('bichos').appendChild(d);
+
+            });
+
+        }
+
+
+        /*
+         * CARREGAR DADOS
+         */
+
+        async function carregar() {
+
+            const [u, s] = await Promise.all([
+                apiFetch('/auth/me'),
+                apiFetch('/sorteios')
+            ]);
+
+            if (u?.ok) {
+                renderU(u.dados.usuario);
+            }
+
+            if (s?.ok) {
+                renderHistorico(s.dados.sorteios);
+            }
+
+        }
+
+
+        /*
+         * ABRIR SORTEIO
+         */
+
+        $('abrir').onclick = async () => {
+
+            const r = await apiFetch(
+                '/sorteios/abrir',
+                {
+                    method: 'POST'
+                }
+            );
+
+            if (!r) return;
+
+            if (!r.ok) {
+
+                mostrarMensagem(
+                    $('msgBanca'),
+                    r.dados.erro,
+                    'erro'
+                );
+
+                return;
+            }
+
+            mostrarMensagem(
+                $('msgBanca'),
+                `Sorteio #${r.dados.sorteio.numero_sorteio} aberto. ID ${r.dados.sorteio.id}.`,
+                'sucesso'
+            );
+
+            carregar();
+
+        };
+
+
+        /*
+         * REALIZAR SORTEIO
+         */
+
+        $('sortear').onclick = async () => {
+
+            const s = await apiFetch(
+                '/sorteios/aberto'
+            );
+
+            if (!s?.ok) return;
+
+            if (!s.dados.sorteio) {
+
+                mostrarMensagem(
+                    $('msgBanca'),
+                    'Não há sorteio aberto.',
+                    'erro'
+                );
+
+                return;
+            }
+
+            const r = await apiFetch(
+                `/sorteios/${s.dados.sorteio.id}/sortear`,
+                {
+                    method: 'POST'
+                }
+            );
+
+            if (!r) return;
+
+            if (!r.ok) {
+
+                mostrarMensagem(
+                    $('msgBanca'),
+                    r.dados.erro,
+                    'erro'
+                );
+
+                return;
+            }
+
+            const x = r.dados.resultado;
+
+            const emoji =
+                emojis[x.grupo - 1] || '';
+
+            const nomeBicho =
+                bichos[x.grupo - 1] || '';
+
+
+            $('numero').textContent =
+                x.numero;
+
+
+            $('grupo').textContent =
+                `${emoji} Grupo ${String(x.grupo).padStart(2, '0')} — ${nomeBicho}`;
+
+
+            mostrarMensagem(
+                $('msgBanca'),
+                `Sorteio concluído. ${r.dados.apostasProcessadas} aposta(s) processada(s) e ${r.dados.vencedoras} vencedora(s).`,
+                'sucesso'
+            );
+
+            carregar();
+
+        };
+
+
+        /*
+         * CONSULTAR RESULTADO
+         */
+
+        $('consultar').onclick = async () => {
+
+            const id = $('id').value;
+
+            if (!id) {
+
+                return mostrarMensagem(
+                    $('msg'),
+                    'Informe o ID do sorteio.',
+                    'erro'
+                );
+
+            }
+
+            const r = await apiFetch(
+                `/sorteios/${id}/resultado`
+            );
+
+            if (!r) return;
+
+            if (!r.ok) {
+
+                mostrarMensagem(
+                    $('msg'),
+                    r.dados.erro,
+                    'erro'
+                );
+
+                return;
+            }
+
+
+            if (!r.dados.numero) {
+
+                $('numero').textContent =
+                    '----';
+
+                $('grupo').textContent =
+                    `Sorteio #${r.dados.numero_sorteio} ainda está aberto.`;
+
+                return;
+
+            }
+
+
+            const emoji =
+                emojis[r.dados.grupo - 1] || '';
+
+            const nomeBicho =
+                bichos[r.dados.grupo - 1] || '';
+
+
+            $('numero').textContent =
+                r.dados.numero;
+
+            $('grupo').textContent =
+                `${emoji} Grupo ${String(r.dados.grupo).padStart(2, '0')} — ${nomeBicho}`;
+
+        };
+
+
+        /*
+         * INICIALIZAÇÃO
+         */
+
+        renderBichos();
+
+        carregar();
+
+    </script>
+
+</body>
+
+</html>

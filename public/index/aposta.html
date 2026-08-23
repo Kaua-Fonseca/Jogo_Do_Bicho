@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="../img/logo.png">
+    <title>Apostas — Banca do Bicho</title>
+    <link rel="stylesheet" href="../style/style.css">
+    <style>
+        .campo-ajuda {
+            margin: -5px 0 14px;
+            color: #789486;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .bicho-selecionado {
+            display: none;
+            align-items: center;
+            gap: 14px;
+            margin: -2px 0 14px;
+            padding: 14px;
+            background: #0d2118;
+            border: 1px solid #294738;
+            border-radius: 13px;
+        }
+
+        .bicho-selecionado.ativo {
+            display: flex;
+        }
+
+        .bicho-selecionado .emoji {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 48px;
+            border-radius: 50%;
+            background: #173a29;
+            font-size: 28px;
+        }
+
+        .bicho-selecionado strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .bicho-selecionado span {
+            color: #88a294;
+            font-size: 11px;
+        }
+
+        .exemplo-aposta {
+            display: inline-block;
+            margin-top: 7px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: #091610;
+            color: #9ab1a4;
+            font-size: 11px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pagina">
+        <aside class="painel">
+            <div class="marca">
+                <div class="selo">
+                    <img src="../img/logo.png" alt="Banca do Bicho">
+                </div>
+                <p>Escolha sua modalidade e feche um bilhete para o próximo sorteio.</p>
+            </div>
+
+            <nav class="painel-nav">
+                <a href="menu.html">🏠 Início</a>
+                <a class="ativo" href="aposta.html">🎯 Apostar</a>
+                <a href="checkout.html">💳 Carteira</a>
+                <a href="resultado.html">🏆 Sorteios</a>
+            </nav>
+
+            <div class="painel-rodape">Tudo aqui é simulado — sem dinheiro real</div>
+        </aside>
+
+        <main class="palco">
+            <div class="topo-usuario">
+                <div class="topo-identidade">
+                    <div class="avatar" id="avatar">?</div>
+                    <div>
+                        <strong id="nome">Carregando...</strong><br>
+                        <span id="saldoTop">R$ 0,00</span>
+                    </div>
+                </div>
+                <button class="botao-sair" id="sair">Sair</button>
+            </div>
+
+            <section class="hero">
+                <div>
+                    <div class="eyebrow">Sorteio atual</div>
+                    <h2 id="sorteioTitulo">Nenhum sorteio aberto</h2>
+                    <p id="sorteioDescricao">A banca precisa ter um sorteio aberto para receber apostas.</p>
+                </div>
+                <div>
+                    <div class="eyebrow">Seu saldo</div>
+                    <div class="saldo" id="saldo">R$ 0,00</div>
+                </div>
+            </section>
+
+            <div class="grid grid-2" style="margin-top:18px">
+                <form class="bilhete" id="form">
+                    <div class="bilhete-cabecalho">
+                        <span class="rotulo">Novo bilhete</span>
+                        <span class="badge" id="badgeSorteio">AGUARDANDO</span>
+                    </div>
+
+                    <div class="mensagem" id="msg"></div>
+
+                    <div class="campo">
+                        <label for="tipo">Modalidade</label>
+                        <select id="tipo">
+                            <option value="MILHAR">Milhar · x4000</option>
+                            <option value="CENTENA">Centena · x600</option>
+                            <option value="DEZENA">Dezena · x60</option>
+                            <option value="GRUPO">Grupo / Bicho · x18</option>
+                        </select>
+                    </div>
+
+                    <div id="campoNumero">
+                        <div class="campo">
+                            <label id="numeroLabel" for="numero">Milhar</label>
+                            <input id="numero" inputmode="numeric" autocomplete="off" maxlength="4"
+                                placeholder="Ex.: 9563">
+                        </div>
+                        <div class="campo-ajuda" id="numeroAjuda">
+                            Digite exatamente 4 números. Exemplo: 9563.
+                        </div>
+                    </div>
+
+                    <div id="campoGrupo" style="display:none">
+                        <div class="campo">
+                            <label for="grupo">Escolha o bicho</label>
+                            <select id="grupo"></select>
+                        </div>
+
+                        <div class="bicho-selecionado" id="bichoSelecionado">
+                            <div class="emoji" id="bichoEmoji">🦤</div>
+                            <div>
+                                <strong id="bichoNome">Avestruz — Grupo 01</strong>
+                                <span id="bichoDezenas">Dezenas 01, 02, 03 e 04</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="valor">Valor</label>
+                        <input id="valor" type="number" min="1" step="0.5" placeholder="10,00" required>
+                    </div>
+
+                    <div class="card" style="margin-bottom:14px">
+                        <div class="eyebrow">Possível prêmio</div>
+                        <div class="stat verde" id="premio">R$ 0,00</div>
+                        <p id="regra"></p>
+                        <span class="exemplo-aposta" id="exemplo"></span>
+                    </div>
+
+                    <button class="botao" id="confirmar">Confirmar aposta</button>
+                </form>
+
+                <section>
+                    <div class="secao-titulo">
+                        <h2>Minhas apostas</h2>
+                    </div>
+                    <div class="lista" id="lista"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/Api.js"></script>
+    <script>
+        exigirLogin();
+        configurarLogout(document.getElementById('sair'));
+
+        const $ = id => document.getElementById(id);
+
+        const multiplicadores = {
+            MILHAR: 4000,
+            CENTENA: 600,
+            DEZENA: 60,
+            GRUPO: 18
+        };
+
+        const bichos = [
+            { nome: 'Avestruz', emoji: '🦤' },
+            { nome: 'Águia', emoji: '🦅' },
+            { nome: 'Burro', emoji: '🫏' },
+            { nome: 'Borboleta', emoji: '🦋' },
+            { nome: 'Cachorro', emoji: '🐕' },
+            { nome: 'Cabra', emoji: '🐐' },
+            { nome: 'Carneiro', emoji: '🐏' },
+            { nome: 'Camelo', emoji: '🐪' },
+            { nome: 'Cobra', emoji: '🐍' },
+            { nome: 'Coelho', emoji: '🐇' },
+            { nome: 'Cavalo', emoji: '🐎' },
+            { nome: 'Elefante', emoji: '🐘' },
+            { nome: 'Galo', emoji: '🐓' },
+            { nome: 'Gato', emoji: '🐈' },
+            { nome: 'Jacaré', emoji: '🐊' },
+            { nome: 'Leão', emoji: '🦁' },
+            { nome: 'Macaco', emoji: '🐒' },
+            { nome: 'Porco', emoji: '🐖' },
+            { nome: 'Pavão', emoji: '🦚' },
+            { nome: 'Peru', emoji: '🦃' },
+            { nome: 'Touro', emoji: '🐂' },
+            { nome: 'Tigre', emoji: '🐅' },
+            { nome: 'Urso', emoji: '🐻' },
+            { nome: 'Veado', emoji: '🦌' },
+            { nome: 'Vaca', emoji: '🐄' }
+        ];
+
+        const configuracoes = {
+            MILHAR: {
+                label: 'Milhar',
+                tamanho: 4,
+                placeholder: 'Ex.: 9563',
+                ajuda: 'Digite exatamente 4 números. Exemplo: 9563.',
+                regra: 'Você precisa acertar os 4 dígitos do resultado.',
+                exemplo: 'Resultado 9563 → aposta 9563 ganha.'
+            },
+            CENTENA: {
+                label: 'Centena',
+                tamanho: 3,
+                placeholder: 'Ex.: 563',
+                ajuda: 'Digite exatamente 3 números. Exemplo: 563.',
+                regra: 'Você precisa acertar os 3 últimos dígitos do resultado.',
+                exemplo: 'Resultado 9563 → aposta 563 ganha.'
+            },
+            DEZENA: {
+                label: 'Dezena',
+                tamanho: 2,
+                placeholder: 'Ex.: 63',
+                ajuda: 'Digite exatamente 2 números. Exemplo: 63.',
+                regra: 'Você precisa acertar os 2 últimos dígitos do resultado.',
+                exemplo: 'Resultado 9563 → aposta 63 ganha.'
+            },
+            GRUPO: {
+                regra: 'Você ganha quando os 2 últimos dígitos do resultado pertencem ao bicho escolhido.',
+                exemplo: '🦁 Leão = Grupo 16 = dezenas 61, 62, 63 e 64.'
+            }
+        };
+
+        function dezenasDoGrupo(grupo) {
+            const inicio = (grupo - 1) * 4 + 1;
+            const dezenas = [];
+
+            for (let i = 0; i < 4; i++) {
+                const valor = inicio + i;
+                dezenas.push(valor === 100 ? '00' : String(valor).padStart(2, '0'));
+            }
+
+            return dezenas;
+        }
+
+        function montarGrupos() {
+            $('grupo').innerHTML = bichos.map((bicho, index) => {
+                const grupo = index + 1;
+                return `<option value="${grupo}">${bicho.emoji} ${String(grupo).padStart(2, '0')} — ${bicho.nome}</option>`;
+            }).join('');
+        }
+
+        function atualizarBichoSelecionado() {
+            const grupo = Number($('grupo').value) || 1;
+            const bicho = bichos[grupo - 1];
+            const dezenas = dezenasDoGrupo(grupo);
+
+            $('bichoEmoji').textContent = bicho.emoji;
+            $('bichoNome').textContent = `${bicho.nome} — Grupo ${String(grupo).padStart(2, '0')}`;
+            $('bichoDezenas').textContent = `Dezenas ${dezenas.slice(0, 3).join(', ')} e ${dezenas[3]}`;
+            $('bichoSelecionado').classList.add('ativo');
+        }
+
+        function atualizarModalidade() {
+            const tipo = $('tipo').value;
+            const config = configuracoes[tipo];
+            const grupoAtivo = tipo === 'GRUPO';
+
+            $('campoNumero').style.display = grupoAtivo ? 'none' : 'block';
+            $('campoGrupo').style.display = grupoAtivo ? 'block' : 'none';
+
+            if (grupoAtivo) {
+                $('numero').required = false;
+                atualizarBichoSelecionado();
+            } else {
+                $('numero').required = true;
+                $('numero').value = '';
+                $('numero').maxlength = config.tamanho;
+                $('numero').maxLength = config.tamanho;
+                $('numeroLabel').textContent = config.label;
+                $('numero').placeholder = config.placeholder;
+                $('numeroAjuda').textContent = config.ajuda;
+            }
+
+            atualizaPremio();
+        }
+
+        function atualizaPremio() {
+            const valor = Number($('valor').value) || 0;
+            const tipo = $('tipo').value;
+
+            $('premio').textContent = formatarMoeda(valor * multiplicadores[tipo]);
+            $('regra').textContent = `${configuracoes[tipo].regra} Pagamento simulado: ${multiplicadores[tipo]}x.`;
+            $('exemplo').textContent = configuracoes[tipo].exemplo;
+        }
+
+        function renderU(u) {
+            $('nome').textContent = u.nome;
+            $('saldo').textContent = formatarMoeda(u.saldo);
+            $('saldoTop').textContent = formatarMoeda(u.saldo);
+            $('avatar').textContent = u.nome[0]?.toUpperCase() || '?';
+        }
+
+        function numeroExibicao(aposta) {
+            const numero = String(aposta.numero).padStart(4, '0');
+
+            if (aposta.tipo === 'MILHAR') return numero;
+            if (aposta.tipo === 'CENTENA') return numero.slice(-3);
+            if (aposta.tipo === 'DEZENA') return numero.slice(-2);
+
+            if (aposta.tipo === 'GRUPO') {
+                const grupo = parseInt(numero, 10);
+                const bicho = bichos[grupo - 1];
+                return bicho
+                    ? `${bicho.emoji} ${String(grupo).padStart(2, '0')} — ${bicho.nome}`
+                    : String(grupo).padStart(2, '0');
+            }
+
+            return numero;
+        }
+
+        function renderApostas(apostas) {
+            $('lista').innerHTML = apostas.map(x => `
+                <div class="item-registro">
+                    <span class="tipo">${x.tipo}</span>
+                    <span class="numero">${numeroExibicao(x)} · #${x.numero_sorteio}</span>
+                    <span class="valor">${formatarMoeda(x.valor)}</span>
+                    <span class="carimbo-status ${x.status.toLowerCase()}">${x.status}</span>
+                </div>
+            `).join('') || '<div class="quadro-vazio">Você ainda não fez nenhuma aposta.</div>';
+        }
+
+        async function carregar() {
+            const [u, a, s] = await Promise.all([
+                apiFetch('/auth/me'),
+                apiFetch('/apostas'),
+                apiFetch('/sorteios/aberto')
+            ]);
+
+            if (u?.ok) {
+                atualizarUsuarioSalvo(u.dados.usuario);
+                renderU(u.dados.usuario);
+            }
+
+            if (a?.ok) {
+                renderApostas(a.dados.apostas);
+            }
+
+            const sorteio = s?.dados?.sorteio;
+
+            if (sorteio) {
+                $('sorteioTitulo').textContent = `Sorteio #${sorteio.numero_sorteio}`;
+                $('sorteioDescricao').textContent = 'Sorteio aberto — seu bilhete será vinculado a ele.';
+                $('badgeSorteio').textContent = 'ABERTO';
+            } else {
+                $('sorteioTitulo').textContent = 'Nenhum sorteio aberto';
+                $('sorteioDescricao').textContent = 'A banca precisa ter um sorteio aberto para receber apostas.';
+                $('badgeSorteio').textContent = 'FECHADO';
+            }
+        }
+
+        $('numero').addEventListener('input', e => {
+            const limite = configuracoes[$('tipo').value]?.tamanho || 4;
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, limite);
+        });
+
+        $('valor').addEventListener('input', atualizaPremio);
+        $('tipo').addEventListener('change', atualizarModalidade);
+        $('grupo').addEventListener('change', atualizarBichoSelecionado);
+
+        $('form').addEventListener('submit', async e => {
+            e.preventDefault();
+
+            const tipo = $('tipo').value;
+            const valor = Number($('valor').value);
+            let numero;
+
+            if (tipo === 'GRUPO') {
+                numero = String(Number($('grupo').value)).padStart(4, '0');
+            } else {
+                const config = configuracoes[tipo];
+                const digitado = $('numero').value.replace(/\D/g, '');
+
+                if (digitado.length !== config.tamanho) {
+                    mostrarMensagem(
+                        $('msg'),
+                        `Para ${config.label}, digite exatamente ${config.tamanho} número(s).`,
+                        'erro'
+                    );
+                    $('numero').focus();
+                    return;
+                }
+
+                numero = digitado.padStart(4, '0');
+            }
+
+            $('confirmar').disabled = true;
+            $('confirmar').textContent = 'Registrando...';
+            $('msg').className = 'mensagem';
+
+            const r = await apiFetch('/apostas', {
+                method: 'POST',
+                body: JSON.stringify({ numero, tipo, valor })
+            });
+
+            $('confirmar').disabled = false;
+            $('confirmar').textContent = 'Confirmar aposta';
+
+            if (!r) return;
+
+            if (!r.ok) {
+                mostrarMensagem($('msg'), r.dados.erro || 'Erro ao registrar aposta.', 'erro');
+                return;
+            }
+
+            const descricao = tipo === 'GRUPO'
+                ? numeroExibicao({ numero, tipo })
+                : $('numero').value;
+
+            mostrarMensagem(
+                $('msg'),
+                `Bilhete confirmado: ${tipo} ${descricao}.`,
+                'sucesso'
+            );
+
+            $('numero').value = '';
+            $('valor').value = '';
+            atualizaPremio();
+            carregar();
+        });
+
+        montarGrupos();
+        atualizarModalidade();
+        carregar();
+    </script>
+</body>
+
+</html>

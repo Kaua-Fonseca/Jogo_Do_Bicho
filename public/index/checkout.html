@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="../img/logo.png">
+    <title>Carteira — Banca do Bicho</title>
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+
+<body>
+    <div class="pagina">
+        <aside class="painel">
+            <div class="marca">
+                <div class="selo"><img src="../img/logo.png" alt="Banca do Bicho"></div>
+                <p>Gerencie seu saldo fictício com depósitos, saques e prêmios.</p>
+            </div>
+            <nav class="painel-nav"><a href="menu.html">🏠 Início</a><a href="aposta.html">🎯 Apostar</a><a
+                    class="ativo" href="checkout.html">💳 Carteira</a><a href="resultado.html">🏆 Sorteios</a></nav>
+            <div class="painel-rodape">Transações 100% simuladas</div>
+        </aside>
+        <main class="palco">
+            <div class="topo-usuario">
+                <div class="topo-identidade">
+                    <div class="avatar" id="avatar">?</div>
+                    <div><strong id="nome">Carregando...</strong><br><span id="cpf">CPF</span></div>
+                </div><button class="botao-sair" id="sair">Sair</button>
+            </div>
+            <section class="hero">
+                <div>
+                    <div class="eyebrow">Carteira</div>
+                    <h2>Saldo da banca</h2>
+                    <p>Use os controles abaixo para simular entradas e retiradas. Nenhum dinheiro real é movimentado.
+                    </p>
+                </div>
+                <div>
+                    <div class="eyebrow">Disponível</div>
+                    <div class="saldo" id="saldo">R$ 0,00</div>
+                </div>
+            </section>
+            <div class="movimentos">
+                <div class="movimento-card">
+                    <h3>＋ Depositar</h3>
+                    <p>Crédito fictício aprovado automaticamente ou recusado aleatoriamente para testar os estados da
+                        interface.</p><button class="botao" id="dep">Adicionar saldo</button>
+                </div>
+                <div class="movimento-card saque">
+                    <h3>− Sacar</h3>
+                    <p>Retire um valor simulado desde que exista saldo disponível.</p><button
+                        class="botao botao-secundario" id="saque">Solicitar saque</button>
+                </div>
+            </div>
+            <form class="bilhete bilhete-larga" id="form">
+                <div class="bilhete-cabecalho"><span class="rotulo" id="titulo">Novo depósito</span><span
+                        class="numero-serie">SIMULAÇÃO</span></div>
+                <div class="mensagem" id="msg"></div>
+                <div class="campo"><label>Valor</label><input id="valor" type="number" min="1" step="0.5"
+                        placeholder="50,00" required></div>
+                <div class="campo" id="metodoWrap"><label>Método</label><select id="metodo">
+                        <option value="PIX_FICTICIO">PIX fictício</option>
+                        <option value="CARTAO_FICTICIO">Cartão fictício</option>
+                        <option value="BOLETO_FICTICIO">Boleto fictício</option>
+                    </select></div><button class="botao" id="confirmar">Confirmar depósito</button>
+            </form>
+            <section class="secao">
+                <div class="secao-titulo">
+                    <h2>Histórico financeiro</h2>
+                </div>
+                <div class="lista" id="lista"></div>
+            </section>
+        </main>
+    </div>
+    <div class="modal-overlay" id="modal" aria-hidden="true">
+        <div class="modal">
+            <div class="check">✓</div>
+            <h3 id="modalTitulo">Operação concluída!</h3>
+            <p id="modalTexto"></p>
+        </div>
+    </div>
+    <script src="/Api.js"></script>
+    <script>exigirLogin(); configurarLogout(document.getElementById('sair')); const $ = id => document.getElementById(id); let operacao = 'deposito'; function configurar(op) { operacao = op; $('titulo').textContent = op === 'saque' ? 'Novo saque' : 'Novo depósito'; $('confirmar').textContent = op === 'saque' ? 'Confirmar saque' : 'Confirmar depósito'; $('metodoWrap').style.display = op === 'saque' ? 'none' : 'grid'; $('msg').className = 'mensagem'; $('valor').value = ''; } function renderU(u) { $('nome').textContent = u.nome; $('cpf').textContent = formatarCpf(u.cpf); $('saldo').textContent = formatarMoeda(u.saldo); $('avatar').textContent = u.nome[0]?.toUpperCase() || '?'; } function modal(valor) { $('modalTitulo').textContent = operacao === 'saque' ? 'Saque concluído!' : 'Depósito concluído!'; $('modalTexto').textContent = `${operacao === 'saque' ? 'Retirada' : 'Crédito'} de ${formatarMoeda(valor)} registrada com sucesso na carteira simulada.`; $('modal').classList.add('ativo'); setTimeout(() => $('modal').classList.remove('ativo'), 1900); } function renderP(p) { $('lista').innerHTML = p.map(x => { const tipo = x.tipo === 'SAQUE' ? 'Saque' : x.tipo === 'PREMIO' ? 'Prêmio' : 'Depósito'; const sinal = x.tipo === 'SAQUE' ? '-' : '+'; return `<div class="item-registro"><span class="tipo">${tipo}</span><span class="numero">${x.metodo}</span><span class="valor">${sinal}${formatarMoeda(x.valor)}</span><span class="carimbo-status ${x.status.toLowerCase()}">${x.status}</span></div>` }).join('') || '<div class="quadro-vazio">Nenhuma movimentação ainda.</div>'; } async function carregar() { const [u, p] = await Promise.all([apiFetch('/auth/me'), apiFetch('/pagamentos')]); if (u?.ok) { atualizarUsuarioSalvo(u.dados.usuario); renderU(u.dados.usuario) } if (p?.ok) renderP(p.dados.pagamentos) } $('dep').onclick = () => configurar('deposito'); $('saque').onclick = () => configurar('saque'); $('form').addEventListener('submit', async e => { e.preventDefault(); const valor = Number($('valor').value); if (!valor || valor <= 0) { mostrarMensagem($('msg'), 'Informe um valor válido.', 'erro'); return } $('confirmar').disabled = true; $('confirmar').textContent = 'Processando...'; const endpoint = operacao === 'saque' ? '/pagamentos/saque' : '/pagamentos'; const body = operacao === 'saque' ? { valor } : { valor, metodo: $('metodo').value }; const r = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(body) }); $('confirmar').disabled = false; $('confirmar').textContent = operacao === 'saque' ? 'Confirmar saque' : 'Confirmar depósito'; if (!r) return; if (!r.ok) { mostrarMensagem($('msg'), r.dados.erro || r.dados.mensagem || 'Operação não concluída.', 'erro'); return } $('msg').className = 'mensagem'; modal(valor); carregar(); }); configurar('deposito'); carregar();</script>
+</body>
+
+</html>

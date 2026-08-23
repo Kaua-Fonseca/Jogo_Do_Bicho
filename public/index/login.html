@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../img/logo.png">
+    <title>Entrar — Jogo do Bicho</title>
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+<body>
+    <div class="pagina">
+        <aside class="painel">
+            <div class="marca">
+                <div class="selo"><img src="../img/logo.png" alt="Banca do Bicho"></div>
+                <p>Simulação acadêmica de apostas. Nenhum valor aqui é real.</p>
+            </div>
+            <div class="painel-rodape">Grupo 07 — Carneiro é o bicho da vez</div>
+        </aside>
+
+        <main class="palco">
+            <form class="bilhete" id="form-login" novalidate>
+                <div class="bilhete-cabecalho">
+                    <span class="rotulo">Entrada</span>
+                    <span class="numero-serie">Nº 0001</span>
+                </div>
+
+                <div class="mensagem" id="mensagem-login"></div>
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" autocomplete="email" required>
+                </div>
+
+                <div class="campo">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="botao" id="botao-login">Entrar</button>
+
+                <p class="rodape-form">
+                    Ainda não tem bilhete? <a href="cadastro.html">Cadastre-se</a>
+                </p>
+            </form>
+        </main>
+    </div>
+
+    <script src="/Api.js"></script>
+    <script>
+        const form = document.getElementById('form-login');
+        const mensagem = document.getElementById('mensagem-login');
+        const botao = document.getElementById('botao-login');
+
+        form.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            mensagem.className = 'mensagem';
+            botao.disabled = true;
+            botao.textContent = 'Entrando...';
+
+            const email = document.getElementById('email').value.trim();
+            const senha = document.getElementById('senha').value;
+
+            const resposta = await apiFetch('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, senha })
+            });
+
+            botao.disabled = false;
+            botao.textContent = 'Entrar';
+
+            if (!resposta) return;
+
+            if (!resposta.ok) {
+                mostrarMensagem(mensagem, resposta.dados.erro || 'Não foi possível entrar.', 'erro');
+                return;
+            }
+
+            try {
+                salvarSessao(resposta.dados.token, resposta.dados.usuario);
+                mensagem.className = 'mensagem sucesso';
+                mensagem.textContent = 'Login realizado! Abrindo sua banca...';
+                window.location.replace('/index/menu.html');
+            } catch (erro) {
+                mostrarMensagem(mensagem, erro.message || 'Não foi possível criar a sessão.', 'erro');
+            }
+        });
+    </script>
+</body>
+</html>
